@@ -29,9 +29,18 @@ def process_payment(payment_id, credit_card_data):
     _process_credit_card_payment(credit_card_data)
 
     # Si le paiement est réussi, mettre à jour les statut de la commande
+    order_update_data = {
+        "order_id": update_result["order_id"],
+        "is_paid": True
+    }
     # Ensuite, faire la mise à jour de la commande dans le Store Manager (en utilisant l'order_id)
     update_result = update_status_to_paid(payment_id)
     print(f"Updated order {update_result['order_id']} to paid={update_result}")
+    requests.put(
+        'http://api-gateway:8080/store-api/orders',
+        json=order_update_data,
+        headers={'Content-Type': 'application/json'}
+    )
     result = {
         "order_id": update_result["order_id"],
         "payment_id": update_result["payment_id"],
